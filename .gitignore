@@ -1,3 +1,36 @@
+# === Hasil Compile C++ ===
 starkiller
+halo
+*.o
+*.out
+*.exe
+*.a
+*.so
+
+# === Log & Output Starkiller ===
 log.txt
 system_info.txt
+logs/
+*.log
+
+# === Python (kalau lu nambah script .py nanti) ===
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+empire.db
+
+# === Download & Arsip ===
+downloads/
+*.zip
+*.tar.gz
+
+# === Config & Secret - JANGAN PERNAH DI-PUSH ===
+.env
+*.bak
+start.sh.bak
+
+# === Node & Build ===
+node_modules/
+dist/
+.pids/
