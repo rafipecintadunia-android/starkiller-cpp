@@ -1,36 +1,45 @@
-# === Hasil Compile C++ ===
+# ======================================
+# STARKILLER-CPP - .gitignore
+# Untuk: starkiller.cpp (v2.0) + halo.cpp (v1.1)
+# ======================================
+
+# --- Hasil Compile C++ ---
 starkiller
 halo
 *.o
+*.obj
 *.out
 *.exe
 *.a
 *.so
+*.d
 
-# === Log & Output Starkiller ===
+# --- Log & Output Program ---
 log.txt
 system_info.txt
 logs/
 *.log
 
-# === Python (kalau lu nambah script .py nanti) ===
+# --- Python / Cache ---
 __pycache__/
 *.pyc
 .pytest_cache/
 *.db
 empire.db
 
-# === Download & Arsip ===
+# --- Download & Arsip ---
 downloads/
 *.zip
 *.tar.gz
 
-# === Config & Secret - JANGAN PERNAH DI-PUSH ===
+# --- Config & Secret - JANGAN DI-PUSH ---
 .env
-*.bak
-start.sh.bak
+starkiller-2026/.env
+empire/server/config.yaml
 
-# === Node & Build ===
+# --- Lainnya ---
+.pids/
 node_modules/
 dist/
-.pids/
+*.bak
+start.sh.bak
