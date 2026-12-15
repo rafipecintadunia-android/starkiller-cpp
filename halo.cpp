@@ -2,31 +2,38 @@
 #include <iostream>
 #include <string>
 #include <fstream>
-#include <limits>
+#include <sstream>
 #include <ctime>
 #include <iomanip>
-#include <sstream>
+#include <limits>
+#include <cstdlib>
 #include <sys/utsname.h>
 
 using namespace std;
 
-// WARNA TERMINAL
+// ======================================
+// STARKILLER SECURITY TOOL VERSION 2.0
+// ======================================
+
 const string RESET  = "\033[0m";
-const string RED    = "\033[31m";
 const string GREEN  = "\033[32m";
-const string YELLOW = "\033[33m";
 const string CYAN   = "\033[36m";
-const string BLUE   = "\033[34m";
+const string RED    = "\033[31m";
+const string YELLOW = "\033[33m";
 const string BOLD   = "\033[1m";
 
-// WAKTU SEKARANG
+const string LOG_FILE = "log.txt";
+
+// ======================================
+// WAKTU
+// ======================================
+
 string waktuSekarang() {
     time_t sekarang = time(nullptr);
     tm* waktu = localtime(&sekarang);
 
-    if (waktu == nullptr) {
-        return "Waktu tidak tersedia";
-    }
+    if (waktu == nullptr)
+        return "Tidak tersedia";
 
     stringstream ss;
     ss << put_time(waktu, "%d-%m-%Y %H:%M:%S");
@@ -34,177 +41,306 @@ string waktuSekarang() {
     return ss.str();
 }
 
-// SIMPAN LOG
-void simpanLog(const string& aktivitas) {
-    ofstream file("log.txt", ios::app);
+// ======================================
+// TAMPILAN
+// ======================================
 
-    if (file.is_open()) {
-        file << "[" << waktuSekarang() << "] "
-             << aktivitas << endl;
-        file.close();
-    }
-}
-
-// GARIS DASHBOARD
 void garis() {
     cout << CYAN
          << "========================================"
-         << RESET << endl;
+         << RESET << '\n';
 }
 
-// JUDUL
 void judul() {
-    cout << "\n";
     garis();
 
-    cout << BOLD << GREEN;
-    cout << "        STARKILLER SECURITY TOOL\n";
-    cout << "              VERSION 1.1\n";
+    cout << GREEN << BOLD;
+    cout << "          STARKILLER TOOL\n";
+    cout << "              VERSION 2.0\n";
     cout << RESET;
 
     garis();
 }
 
+// ======================================
+// LOG AKTIVITAS
+// ======================================
+
+bool simpanLog(const string& aktivitas) {
+    ofstream file(LOG_FILE, ios::app);
+
+    if (!file.is_open())
+        return false;
+
+    file << "[" << waktuSekarang() << "] "
+         << aktivitas << '\n';
+
+    return file.good();
+}
+
+// ======================================
 // DASHBOARD
+// ======================================
+
 void dashboard(const string& nama) {
     judul();
 
-    cout << GREEN << " Pengguna : " << RESET << nama << endl;
-    cout << GREEN << " Platform : " << RESET
-         << "Termux Android" << endl;
-    cout << GREEN << " Bahasa  : " << RESET << "C++17" << endl;
-    cout << GREEN << " Status  : " << RESET
-         << "AKTIF" << endl;
-    cout << GREEN << " Waktu   : " << RESET
-         << waktuSekarang() << endl;
+    cout << " Pengguna : " << nama << '\n';
+    cout << " Platform : Termux Android\n";
+    cout << " Bahasa   : C++17\n";
+
+    cout << " Status   : "
+         << GREEN << "AKTIF" << RESET << '\n';
+
+    cout << " Waktu    : " << waktuSekarang() << '\n';
 
     garis();
 }
 
+// ======================================
 // INFORMASI PROGRAM
+// ======================================
+
 void informasi() {
-    cout << "\n" << YELLOW;
-    cout << "[ INFORMASI PROGRAM ]\n";
-    cout << RESET;
+    cout << "\n[ INFORMASI PROGRAM ]\n";
 
-    cout << "Nama       : STARKILLER\n";
-    cout << "Versi      : 1.1\n";
-    cout << "Platform   : Android / Termux\n";
-    cout << "Bahasa     : C++17\n";
-    cout << "Mode       : Defensive Security\n";
-    cout << "Log        : log.txt\n";
+    cout << "Nama     : STARKILLER\n";
+    cout << "Versi    : 2.0\n";
+    cout << "Platform : Android / Termux\n";
+    cout << "Bahasa   : C++17\n";
+    cout << "Mode     : Defensive Security\n";
 
-    simpanLog("Membuka informasi program");
+    simpanLog("Informasi program dibuka");
 }
 
-// PEMERIKSAAN SISTEM
-void pemeriksaanSistem() {
-    struct utsname sistem;
+// ======================================
+// PEMERIKSAAN DASAR
+// ======================================
 
-    cout << "\n" << YELLOW;
-    cout << "[ PEMERIKSAAN SISTEM ]\n";
+void pemeriksaanDasar() {
+    cout << "\n[ PEMERIKSAAN DASAR ]\n";
+
+    cout << GREEN;
+    cout << "[OK] Program berjalan normal.\n";
+    cout << "[OK] Terminal aktif.\n";
+    cout << "[OK] Waktu sistem tersedia.\n";
     cout << RESET;
 
-    if (uname(&sistem) == 0) {
-        cout << "Sistem      : " << sistem.sysname << endl;
-        cout << "Hostname    : " << sistem.nodename << endl;
-        cout << "Release     : " << sistem.release << endl;
-        cout << "Version     : " << sistem.version << endl;
-        cout << "Arsitektur  : " << sistem.machine << endl;
+    ofstream file(LOG_FILE, ios::app);
+
+    if (file.is_open()) {
+        cout << GREEN << "[OK] File log dapat ditulis.\n"
+             << RESET;
+        file.close();
     } else {
-        cout << RED
-             << "Informasi sistem tidak tersedia."
-             << RESET << endl;
+        cout << RED << "[GAGAL] File log tidak dapat ditulis.\n"
+             << RESET;
     }
 
-    cout << "Waktu       : " << waktuSekarang() << endl;
-    cout << GREEN
-         << "Pemeriksaan selesai.\n"
-         << RESET;
-
-    simpanLog("Melakukan pemeriksaan sistem lokal");
-}
-
-// PEMERIKSAAN DASAR
-void pemeriksaanDasar() {
-    cout << "\n" << YELLOW;
-    cout << "[ PEMERIKSAAN DASAR ]\n";
+    cout << YELLOW;
+    cout << "Mode: Pemeriksaan lokal.\n";
     cout << RESET;
 
-    cout << GREEN
-         << "[OK] Program berjalan normal.\n"
-         << "[OK] Terminal dapat digunakan.\n"
-         << "[OK] Sistem pencatatan tersedia.\n"
-         << RESET;
-
-    cout << "Mode: Pemeriksaan lokal read-only.\n";
-
-    simpanLog("Pemeriksaan dasar selesai");
+    simpanLog("Pemeriksaan dasar dilakukan");
 }
 
-// LIHAT LOG
-void lihatLog() {
-    ifstream file("log.txt");
-    string baris;
+// ======================================
+// INFORMASI SISTEM
+// ======================================
 
-    cout << "\n" << YELLOW;
-    cout << "[ RIWAYAT AKTIVITAS ]\n";
-    cout << RESET;
+string getInfoSistem() {
+    struct utsname sistem;
+    stringstream hasil;
+
+    if (uname(&sistem) == 0) {
+        hasil << "Sistem     : " << sistem.sysname << '\n';
+        hasil << "Hostname   : " << sistem.nodename << '\n';
+        hasil << "Release    : " << sistem.release << '\n';
+        hasil << "Versi      : " << sistem.version << '\n';
+        hasil << "Arsitektur : " << sistem.machine << '\n';
+    } else {
+        hasil << "Gagal membaca informasi sistem.\n";
+    }
+
+    hasil << "Waktu      : " << waktuSekarang() << '\n';
+
+    return hasil.str();
+}
+
+void pemeriksaanSistem() {
+    cout << "\n[ SYSTEM INFORMATION ]\n";
+
+    cout << getInfoSistem();
+
+    simpanLog("Pemeriksaan sistem dilakukan");
+}
+
+// ======================================
+// EXPORT INFORMASI
+// ======================================
+
+void exportSistem() {
+    ofstream file("system_info.txt");
 
     if (!file.is_open()) {
-        cout << RED << "Belum ada file log.\n"
+        cout << RED
+             << "Gagal membuat file export!\n"
              << RESET;
         return;
     }
 
-    while (getline(file, baris)) {
-        cout << baris << endl;
+    file << "STARKILLER SYSTEM REPORT\n";
+    file << "========================\n\n";
+    file << getInfoSistem();
+
+    file.close();
+
+    if (file.good()) {
+        cout << GREEN
+             << "Berhasil disimpan: system_info.txt\n"
+             << RESET;
+
+        simpanLog("Informasi sistem diekspor");
+    } else {
+        cout << RED << "Gagal menyimpan laporan.\n"
+             << RESET;
     }
+}
+
+// ======================================
+// MELIHAT LOG
+// ======================================
+
+void lihatLog() {
+    ifstream file(LOG_FILE);
+    string baris;
+
+    cout << "\n[ RIWAYAT AKTIVITAS ]\n";
+
+    if (!file.is_open()) {
+        cout << "Belum ada riwayat aktivitas.\n";
+        return;
+    }
+
+    bool ada = false;
+
+    while (getline(file, baris)) {
+        cout << baris << '\n';
+        ada = true;
+    }
+
+    if (!ada)
+        cout << "Riwayat masih kosong.\n";
 
     file.close();
 }
 
-// TENTANG PROGRAM
-void tentang() {
-    cout << "\n" << CYAN;
-    cout << "[ TENTANG STARKILLER ]\n";
+// ======================================
+// HAPUS LOG
+// ======================================
+
+void hapusLog() {
+    string jawaban;
+
+    cout << YELLOW;
+    cout << "\nHapus semua riwayat aktivitas? (y/n): ";
     cout << RESET;
 
-    cout << "STARKILLER Security Tool v1.1\n";
-    cout << "Dibuat untuk pembelajaran C++.\n";
-    cout << "Mendukung pemeriksaan keamanan defensif.\n";
-    cout << "Tidak menjalankan eksploitasi.\n";
+    getline(cin, jawaban);
 
-    simpanLog("Membuka menu tentang");
+    if (jawaban == "y" || jawaban == "Y") {
+        ofstream file(LOG_FILE, ios::trunc);
+
+        if (!file.is_open()) {
+            cout << RED << "Gagal menghapus log.\n"
+                 << RESET;
+            return;
+        }
+
+        file.close();
+
+        cout << GREEN
+             << "Riwayat berhasil dibersihkan.\n"
+             << RESET;
+
+        simpanLog("Riwayat aktivitas dibersihkan");
+    } else {
+        cout << "Penghapusan dibatalkan.\n";
+    }
 }
 
-// JEDA
+// ======================================
+// TENTANG PROGRAM
+// ======================================
+
+void tentang() {
+    cout << "\n[ TENTANG STARKILLER ]\n";
+
+    cout << "STARKILLER SECURITY TOOL\n";
+    cout << "Versi  : 2.0\n";
+    cout << "Tujuan : Pembelajaran C++\n";
+    cout << "Mode   : Keamanan defensif\n\n";
+
+    cout << "Program ini dirancang untuk:\n";
+    cout << "- Belajar pemrograman C++.\n";
+    cout << "- Pemeriksaan informasi lokal.\n";
+    cout << "- Pencatatan aktivitas.\n";
+    cout << "- Pengelolaan laporan sistem.\n";
+
+    simpanLog("Menu tentang dibuka");
+}
+
+// ======================================
+// JEDA MENU
+// ======================================
+
 void jeda() {
-    cout << "\nTekan Enter untuk kembali ke menu...";
+    cout << "\nTekan Enter untuk kembali...";
+
     string kosong;
     getline(cin, kosong);
 }
 
+// ======================================
+// INPUT MENU
+// ======================================
+
+bool bacaPilihan(int& pilihan) {
+    string input;
+    string sisa;
+
+    getline(cin, input);
+
+    stringstream ss(input);
+
+    if (!(ss >> pilihan))
+        return false;
+
+    if (ss >> sisa)
+        return false;
+
+    return true;
+}
+
+// ======================================
 // MENU UTAMA
+// ======================================
+
 int main() {
     string nama;
-    string input;
-    int pilihan;
+    int pilihan = -1;
 
-    cout << CYAN;
     judul();
-    cout << RESET;
 
     cout << "Masukkan nama Anda: ";
     getline(cin, nama);
 
-    if (nama.empty()) {
+    if (nama.empty())
         nama = "Pengguna";
-    }
 
     cout << GREEN;
     cout << "\nSelamat datang, " << nama << "!\n";
-    cout << "STARKILLER berhasil dijalankan!\n";
+    cout << "STARKILLER berhasil dijalankan.\n";
     cout << RESET;
 
     simpanLog("Program dimulai oleh " + nama);
@@ -217,31 +353,25 @@ int main() {
         cout << "1. Informasi Program\n";
         cout << "2. Pemeriksaan Dasar\n";
         cout << "3. Pemeriksaan Sistem\n";
-        cout << "4. Riwayat Aktivitas\n";
-        cout << "5. Tentang Starkiller\n";
+        cout << "4. Export Informasi Sistem\n";
+        cout << "5. Riwayat Aktivitas\n";
+        cout << "6. Hapus Riwayat Log\n";
+        cout << "7. Tentang Starkiller\n";
         cout << "0. Keluar\n";
 
         cout << "\nPilih menu: ";
 
-        getline(cin, input);
-
-        try {
-            size_t posisi;
-            pilihan = stoi(input, &posisi);
-
-            if (posisi != input.size()) {
-                throw invalid_argument("Input tidak valid");
-            }
-        }
-        catch (...) {
+        if (!bacaPilihan(pilihan)) {
             cout << RED
-                 << "\nInput tidak valid! Masukkan angka menu.\n"
+                 << "Input tidak valid! Masukkan angka menu.\n"
                  << RESET;
+
             jeda();
             continue;
         }
 
         switch (pilihan) {
+
             case 1:
                 informasi();
                 jeda();
@@ -258,28 +388,39 @@ int main() {
                 break;
 
             case 4:
-                lihatLog();
+                exportSistem();
                 jeda();
                 break;
 
             case 5:
+                lihatLog();
+                jeda();
+                break;
+
+            case 6:
+                hapusLog();
+                jeda();
+                break;
+
+            case 7:
                 tentang();
                 jeda();
                 break;
 
             case 0:
                 cout << GREEN;
-                cout << "\nTerima kasih, " << nama << "!\n";
-                cout << "STARKILLER berhasil ditutup.\n";
+                cout << "\nSTARKILLER DITUTUP.\n";
+                cout << "Terima kasih, " << nama << "!\n";
                 cout << RESET;
 
-                simpanLog("Program ditutup");
+                simpanLog("Program ditutup oleh " + nama);
                 break;
 
             default:
                 cout << RED
-                     << "\nPilihan tidak tersedia!\n"
+                     << "Menu tidak tersedia!\n"
                      << RESET;
+
                 jeda();
         }
 
